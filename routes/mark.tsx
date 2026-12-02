@@ -14,8 +14,11 @@ type MarkProps = {
 
 export const handler = define.handlers<MarkProps>({
   async GET(ctx) {
-    const url = ctx.url.searchParams.get("url") ?? "";
-    const title = ctx.url.searchParams.get("title") ?? "";
+    const params = ctx.url.searchParams;
+    // Android browsers can include the page URL in shared text.
+    const url = params.get("url") ||
+      params.get("text")?.match(/https?:\/\/\S+/i)?.[0] || "";
+    const title = params.get("title") ?? "";
     const mark = url ? await getMark(url) : null;
 
     return page({
